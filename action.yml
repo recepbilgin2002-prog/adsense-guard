@@ -1,0 +1,96 @@
+name: 'AdSense Guard'
+description: 'Audit a website for Google AdSense readiness (policy pages, content depth, technical hygiene) before you deploy.'
+author: 'adsense-guard contributors'
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  url:
+    description: 'Site URL to audit (for example a staging or production URL)'
+    required: true
+  min-score:
+    description: 'Fail the job if the readiness score is below this value'
+    default: '70'
+  max-pages:
+    description: 'Maximum number of pages to crawl'
+    default: '20'
+  lang:
+    description: 'Report language: tr, en or auto'
+    default: 'auto'
+  rules:
+    description: 'Path to a custom rules JSON file (optional)'
+    default: ''
+  ai:
+    description: 'Optional AI content review provider: openai, gemini or anthropic'
+    default: ''
+  ai-key:
+    description: 'API key for the AI provider (pass it from a secret)'
+    default: ''
+  psi:
+    description: 'Run the PageSpeed Insights check (true/false)'
+    default: 'false'
+  comment-on-pr:
+    description: 'Post the report as a pull request comment (needs pull-requests: write)'
+    default: 'true'
+  version:
+    description: 'adsense-guard npm version to run'
+    default: 'latest'
+
+outputs:
+  score:
+    description: 'Readiness score (0-100)'
+    value: ${{ steps.run.outputs.score }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - id: run
+      shell: bash
+      env:
+        IN_URL: ${{ inputs.url }}
+        IN_MIN: ${{ inputs.min-score }}
+        IN_MAX: ${{ inputs.max-pages }}
+        IN_LANG: ${{ inputs.lang }}
+        IN_RULES: ${{ inputs.rules }}
+        IN_AI: ${{ inputs.ai }}
+        IN_PSI: ${{ inputs.psi }}
+        IN_VERSION: ${{ inputs.version }}
+        ADSENSE_GUARD_AI_KEY: ${{ inputs.ai-key }}
+      run: |
+        set +e
+        ARGS=("$IN_URL" --format markdown --out adsense-guard-report.md --json-out adsense-guard-report.json --min-score "$IN_MIN" --max-pages "$IN_MAX" --lang "$IN_LANG" --quiet)
+        if [ -n "$IN_RULES" ]; then ARGS+=(--rules "$IN_RULES"); fi
+        if [ -n "$IN_AI" ]; then ARGS+=(--ai "$IN_AI"); fi
+        if [ "$IN_PSI" = "true" ]; then ARGS+=(--psi); fi
+        npx --yes "adsense-guard@${IN_VERSION}" "${ARGS[@]}"
+        CODE=$?
+        if [ -f adsense-guard-report.json ]; then
+          SCORE=$(node -e "console.log(JSON.parse(require('fs').readFileSync('adsense-guard-report.json','utf8')).score)")
+          echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        fi
+        if [ -f adsense-guard-report.md ]; then
+          cat adsense-guard-report.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+        echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+
+    - name: Comment on pull request
+      if: ${{ github.event_name == 'pull_request' && inputs.comment-on-pr == 'true' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        if [ -f adsense-guard-report.md ]; then
+          gh pr comment "$PR_NUMBER" --body-file adsense-guard-report.md || echo "Could not post PR comment"
+        fi
+
+    - name: Enforce minimum score
+      shell: bash
+      env:
+        EXIT_CODE: ${{ steps.run.outputs.exit_code }}
+      run: exit "${EXIT_CODE:-0}"
