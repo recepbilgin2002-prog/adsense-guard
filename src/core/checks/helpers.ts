@@ -1,5 +1,5 @@
 import type { AuditContext, CheckResult, LegalDef, PageData, Status } from '../types.js';
-import { ARCHIVE_RE, norm, sameSite, urlKey } from '../util.js';
+import { ARCHIVE_RE, norm, sameSite, slugScore, urlKey } from '../util.js';
 import { parsePage } from '../crawler/page.js';
 
 export function result(
@@ -17,14 +17,15 @@ export function skip(message: string): CheckResult {
 }
 
 export function isLegalUrl(url: string, ctx: AuditContext): boolean {
-  let p = '';
+  let path = '';
   try {
-    p = norm(new URL(url).pathname);
+    path = new URL(url).pathname;
   } catch {
     return false;
   }
   const r = ctx.rules.legal;
-  return [r.privacy, r.about, r.contact, r.cookie].some((d) => d.slugs.some((s) => p.includes(norm(s))));
+  const slugs = [...r.privacy.slugs, ...r.about.slugs, ...r.contact.slugs, ...r.cookie.slugs, ...r.otherSlugs];
+  return slugs.some((s) => slugScore(path, norm(s)) > 0);
 }
 
 export function isArchiveUrl(url: string): boolean {
@@ -52,32 +53,41 @@ export interface LegalFound {
 export async function findLegal(ctx: AuditContext, def: LegalDef): Promise<LegalFound | null> {
   const slugs = def.slugs.map(norm);
   const keywords = def.keywords.map(norm);
-  const candidates: string[] = [];
-  const add = (u: string) => {
-    if (!candidates.includes(u)) candidates.push(u);
-  };
 
-  const pool = ctx.pages.flatMap((p) => p.links);
-  for (const l of pool) {
+  // Candidate -> match quality. A URL whose last segment is the slug beats a loose text match.
+  const candidates = new Map<string, number>();
+  const add = (u: string, quality: number) => {
+    const key = urlKey(u);
+    const prev = candidates.get(key) ?? 0;
+    if (quality > prev) candidates.set(key, quality);
+    if (!urls.has(key)) urls.set(key, u);
+  };
+  const urls = new Map<string, string>();
+
+  for (const l of ctx.pages.flatMap((p) => p.links)) {
     if (!sameSite(l.href, ctx.baseUrl)) continue;
     let path = '';
     try {
-      path = norm(new URL(l.href).pathname);
+      path = new URL(l.href).pathname;
     } catch {
       continue;
     }
+    const hrefQuality = Math.max(0, ...slugs.map((s) => slugScore(path, s)));
     const text = norm(l.text);
-    const hrefHit = slugs.some((s) => path.includes(s));
-    const textHit = text.length > 0 && text.length < 60 && keywords.some((k) => text.includes(k));
-    if (hrefHit || textHit) add(l.href);
+    // Link text must be about as short as the keyword itself ("Hakkımızda"), never a whole article title.
+    const textHit = keywords.some((k) => text.length > 0 && text.length <= k.length + 12 && text.includes(k));
+    if (hrefQuality > 0) add(l.href, hrefQuality + 1);
+    else if (textHit) add(l.href, 1);
   }
-  if (candidates.length === 0) {
-    for (const s of def.slugs.slice(0, 6)) add(`${ctx.baseUrl.origin}/${s}`);
+  if (candidates.size === 0) {
+    for (const s of def.slugs.slice(0, 6)) add(`${ctx.baseUrl.origin}/${s}`, 1);
   }
 
-  let best: LegalFound | null = null;
-  for (const url of candidates.slice(0, 4)) {
-    const known = ctx.pages.find((p) => urlKey(p.url) === urlKey(url));
+  const ranked = [...candidates.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+  let best: (LegalFound & { quality: number }) | null = null;
+  for (const [key, quality] of ranked) {
+    const url = urls.get(key)!;
+    const known = ctx.pages.find((p) => urlKey(p.url) === key);
     let words = 0;
     if (known) {
       if (known.status >= 400) continue;
@@ -87,7 +97,9 @@ export async function findLegal(ctx: AuditContext, def: LegalDef): Promise<Legal
       if (!res.ok || !res.body) continue;
       words = parsePage(res.body, res.finalUrl || url, res.status).wordCount;
     }
-    if (!best || words > best.words) best = { url, words };
+    if (!best || quality > best.quality || (quality === best.quality && words > best.words)) {
+      best = { url, words, quality };
+    }
   }
-  return best;
+  return best ? { url: best.url, words: best.words } : null;
 }

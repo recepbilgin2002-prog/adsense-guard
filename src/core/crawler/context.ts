@@ -6,6 +6,7 @@ import {
   mapLimit,
   norm,
   sameSite,
+  slugScore,
   urlKey,
 } from '../util.js';
 import { createFetcher, createRenderFetcher } from './fetcher.js';
@@ -21,9 +22,15 @@ export function parseInputUrl(input: string): URL {
 }
 
 function looksLegal(url: string, rules: Rules): boolean {
-  const p = norm(new URL(url).pathname);
-  const all = [rules.legal.privacy, rules.legal.about, rules.legal.contact, rules.legal.cookie];
-  return all.some((d) => d.slugs.some((s) => p.includes(norm(s))));
+  let path = '';
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    return false;
+  }
+  const l = rules.legal;
+  const slugs = [...l.privacy.slugs, ...l.about.slugs, ...l.contact.slugs, ...l.cookie.slugs, ...l.otherSlugs];
+  return slugs.some((s) => slugScore(path, norm(s)) > 0);
 }
 
 function detectLang(opt: AuditOptions['lang'], home: PageData | null): Lang {

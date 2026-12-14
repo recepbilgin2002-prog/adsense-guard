@@ -7,6 +7,31 @@ export function norm(s: string): string {
     .replace(/ı/g, 'i');
 }
 
+/**
+ * How well the last URL path segment matches a (normalised) slug such as "iletisim" or "gizlilik-politikasi".
+ * 3 = exact, 2 = slug is at the start of a short segment ("gizlilik-cerez-kvkk"), 1 = slug is a whole token inside a
+ * short segment, 0 = no match. Long article slugs never match, so "...-iletisimi-nasil-etkiliyor-..." is not a contact page.
+ */
+export function slugScore(pathname: string, slug: string): number {
+  const segs = pathname.split('/').filter(Boolean);
+  if (segs.length === 0 || segs.length > 3) return 0;
+  let last = segs[segs.length - 1]!;
+  try {
+    last = decodeURIComponent(last);
+  } catch {
+    /* keep raw */
+  }
+  const seg = norm(last).replace(/\.(html?|php|aspx?)$/, '');
+  const parts = seg.split('-').filter(Boolean);
+  if (parts.length === 0 || parts.length > 5) return 0;
+  if (seg === slug) return 3;
+  const tokens = slug.split('-');
+  for (let i = 0; i + tokens.length <= parts.length; i++) {
+    if (parts.slice(i, i + tokens.length).join('-') === slug) return i === 0 ? 2 : 1;
+  }
+  return 0;
+}
+
 export function normalizeUrl(href: string, base: string): string | null {
   try {
     const u = new URL(href, base);

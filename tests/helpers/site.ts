@@ -66,7 +66,13 @@ export interface SiteOptions {
   duplicate?: boolean;
   brokenLink?: boolean;
   underConstruction?: boolean;
+  /** Adds a long article whose slug contains "iletisimi" and "hakkinda" (must never count as Contact/About). */
+  trapArticle?: boolean;
+  /** Adds a terms page that is short (must not be counted as thin content). */
+  termsPage?: boolean;
 }
+
+const TRAP_PATH = '/icerik/iliskilerde-iletisimi-nasil-etkiliyor-uzman-hakkinda-bilgi-verdi';
 
 const head = (title: string, desc: string) =>
   `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${title}</title>` +
@@ -99,8 +105,24 @@ export function buildSite(o: SiteOptions = {}): Record<string, Route> {
     body:
       head('Örnek Blog Ana Sayfa Başlığı', DESC) +
       `<body>${nav}<main><h1>Örnek Blog</h1><p>${words(120, 999)}</p><ul>${links}</ul>` +
-      `${o.brokenLink ? '<a href="/olmayan-sayfa">kırık</a>' : ''}</main>${footer}</body></html>`,
+      `${o.brokenLink ? '<a href="/olmayan-sayfa">kırık</a>' : ''}` +
+      `${o.trapArticle ? `<a href="${TRAP_PATH}">İlişkilerde iletişimi nasıl etkiliyor, uzman hakkında bilgi verdi</a>` : ''}` +
+      `${o.termsPage ? '<a href="/kullanim-kosullari">Kullanım Koşulları</a>' : ''}` +
+      `</main>${footer}</body></html>`,
   };
+  if (o.trapArticle) {
+    routes[TRAP_PATH] = {
+      body:
+        head('İlişkilerde iletişim uzman değerlendirmesi', DESC) +
+        `<body>${nav}<main><article><h1>İlişkilerde iletişim</h1><time datetime="2026-10-20">20 Ekim 2026</time>` +
+        `<p>${words(1500, 777)}</p></article></main>${footer}</body></html>`,
+    };
+  }
+  if (o.termsPage) {
+    routes['/kullanim-kosullari'] = {
+      body: head('Kullanım Koşulları - Örnek Blog', DESC) + `<body>${nav}<main><h1>Kullanım Koşulları</h1><p>${words(60, 778)}</p></main>${footer}</body></html>`,
+    };
+  }
 
   const legalBody = (title: string, seed: number) =>
     head(`${title} - Örnek Blog`, DESC) +

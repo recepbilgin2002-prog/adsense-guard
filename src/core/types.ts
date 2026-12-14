@@ -64,6 +64,8 @@ export interface Rules {
     about: LegalDef;
     contact: LegalDef;
     cookie: LegalDef;
+    /** Other policy-like pages (terms, disclaimer). Not scored, but excluded from content statistics. */
+    otherSlugs: string[];
     minWords: number;
   };
   content: {

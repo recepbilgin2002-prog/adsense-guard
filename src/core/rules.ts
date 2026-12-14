@@ -12,7 +12,7 @@ export const defaultRules: Rules = {
       keywords: ['gizlilik politikasi', 'gizlilik', 'privacy policy', 'privacy', 'kvkk', 'aydinlatma metni'],
     },
     about: {
-      slugs: ['hakkimizda', 'hakkinda', 'about', 'biz-kimiz'],
+      slugs: ['hakkimizda', 'about', 'about-us', 'biz-kimiz'],
       keywords: ['hakkimizda', 'biz kimiz', 'about us', 'about'],
     },
     contact: {
@@ -23,6 +23,17 @@ export const defaultRules: Rules = {
       slugs: ['cerez', 'cookie', 'kvkk', 'gdpr'],
       keywords: ['cerez politikasi', 'cerez', 'cookie policy', 'cookies', 'kvkk', 'gdpr'],
     },
+    otherSlugs: [
+      'kullanim-kosullari',
+      'kullanim-sartlari',
+      'terms',
+      'terms-and-conditions',
+      'terms-of-service',
+      'sartlar',
+      'sozlesme',
+      'sorumluluk-reddi',
+      'disclaimer',
+    ],
     minWords: 150,
   },
   content: {

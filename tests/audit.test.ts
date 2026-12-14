@@ -36,6 +36,28 @@ describe('audit (integration, local fixture sites)', () => {
     expect(r.capped).toBe(true);
   });
 
+  it('does not mistake a long article for the Contact or About page', async () => {
+    site = await serveSite({ about: false, contact: false, trapArticle: true });
+    const r = await audit(site.url, { lang: 'en' });
+    expect(find(r, 'legal-contact').status).toBe('fail');
+    expect(find(r, 'legal-about').status).toBe('fail');
+  });
+
+  it('reports the real legal page URL as evidence', async () => {
+    site = await serveSite({ trapArticle: true });
+    const r = await audit(site.url, { lang: 'en' });
+    expect(find(r, 'legal-contact').evidence?.[0]).toMatch(/\/iletisim$/);
+    expect(find(r, 'legal-about').evidence?.[0]).toMatch(/\/hakkimizda$/);
+    expect(find(r, 'legal-privacy').evidence?.[0]).toMatch(/\/gizlilik-politikasi$/);
+  });
+
+  it('keeps terms pages out of the thin-content statistics', async () => {
+    site = await serveSite({ termsPage: true });
+    const r = await audit(site.url, { lang: 'en' });
+    expect(find(r, 'content-thin-ratio').status).toBe('pass');
+    expect(find(r, 'content-thin-ratio').evidence ?? []).toHaveLength(0);
+  });
+
   it('flags robots.txt blocking Mediapartners-Google', async () => {
     site = await serveSite({ robots: 'User-agent: Mediapartners-Google\nDisallow: /\n' });
     const r = await audit(site.url, { lang: 'en' });
