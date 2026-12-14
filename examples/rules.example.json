@@ -1,0 +1,15 @@
+{
+  "content": {
+    "minPages": 10,
+    "minAvgWords": 400
+  },
+  "weights": {
+    "legal": 25,
+    "content": 30
+  },
+  "legal": {
+    "privacy": {
+      "slugs": ["gizlilik", "privacy", "kvkk", "aydinlatma", "datenschutz"]
+    }
+  }
+}
