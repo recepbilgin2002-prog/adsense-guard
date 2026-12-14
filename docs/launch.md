@@ -4,13 +4,19 @@
 
 Depo bağlantıları ve kullanıcı adı (`recepbilgin2002-prog`) dosyalara işlendi; ek bir değişiklik gerekmiyor.
 
-Depo GitHub'da oluşturuldu, kod 11 fazlı commit geçmişiyle push edildi ve `v0.1.0` / `v0` etiketleri atıldı (`scripts/commit-history.sh` bu geçmişi üretti; tekrar çalıştırmana gerek yok).
+Depo GitHub'da oluşturuldu ve kod 11 fazlı commit geçmişiyle push edildi (`scripts/commit-history.sh` bu geçmişi üretti; tekrar çalıştırmana gerek yok).
 
-Geriye kalan tek yayın adımı npm (kendi hesabınla, terminalde):
+Geriye iki adım kaldı; ikisi de kendi bilgisayarında, kendi hesaplarınla yapılır:
 
 ```bash
 git clone https://github.com/recepbilgin2002-prog/adsense-guard
 cd adsense-guard
+
+# 1) Sürüm etiketleri (GitHub Action'ın @v0 ile kullanılabilmesi için gerekli)
+git tag v0.1.0 && git tag v0
+git push origin v0.1.0 v0
+
+# 2) npm yayını
 npm ci
 npm login
 npm publish --access public   # "adsense-guard" adı yayın tarihinde boştu
