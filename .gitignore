@@ -1,0 +1,6 @@
+node_modules
+dist
+.adsense-guard-cache
+adsense-guard-report.*
+*.log
+.env

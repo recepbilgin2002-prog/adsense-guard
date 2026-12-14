@@ -1,0 +1,63 @@
+{
+  "name": "adsense-guard",
+  "version": "0.1.0",
+  "description": "Google AdSense readiness & policy-compliance audit: CLI and GitHub Action",
+  "type": "module",
+  "bin": {
+    "adsense-guard": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "keywords": [
+    "adsense",
+    "seo",
+    "cli",
+    "github-action",
+    "audit",
+    "turkish",
+    "kvkk"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^6.0.1",
+    "cheerio": "^1.2.0",
+    "commander": "^15.1.0",
+    "ora": "^10.0.0",
+    "p-limit": "^7.3.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/recepbilgin2002-prog/adsense-guard.git"
+  },
+  "homepage": "https://github.com/recepbilgin2002-prog/adsense-guard#readme",
+  "bugs": {
+    "url": "https://github.com/recepbilgin2002-prog/adsense-guard/issues"
+  }
+}
