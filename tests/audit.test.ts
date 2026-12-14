@@ -51,6 +51,24 @@ describe('audit (integration, local fixture sites)', () => {
     expect(find(r, 'legal-privacy').evidence?.[0]).toMatch(/\/gizlilik-politikasi$/);
   });
 
+  it('accepts a short but real contact page, warns on a near-empty one', async () => {
+    site = await serveSite({ contactWords: 60 });
+    const ok = await audit(site.url, { lang: 'en' });
+    expect(find(ok, 'legal-contact').status).toBe('pass');
+    await site.close();
+
+    site = await serveSite({ contactWords: 15 });
+    const thin = await audit(site.url, { lang: 'en' });
+    expect(find(thin, 'legal-contact').status).toBe('warn');
+  });
+
+  it('warns that content quality was not measured when AI review is off', async () => {
+    site = await serveSite();
+    const r = await audit(site.url, { lang: 'tr' });
+    expect(renderConsole(r)).toContain('KALİTESİ');
+    expect(renderMarkdown(r)).toContain('KALİTESİ');
+  });
+
   it('keeps terms pages out of the thin-content statistics', async () => {
     site = await serveSite({ termsPage: true });
     const r = await audit(site.url, { lang: 'en' });

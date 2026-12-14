@@ -70,6 +70,8 @@ export interface SiteOptions {
   trapArticle?: boolean;
   /** Adds a terms page that is short (must not be counted as thin content). */
   termsPage?: boolean;
+  /** Word count of the contact page (default 260). */
+  contactWords?: number;
 }
 
 const TRAP_PATH = '/icerik/iliskilerde-iletisimi-nasil-etkiliyor-uzman-hakkinda-bilgi-verdi';
@@ -129,7 +131,16 @@ export function buildSite(o: SiteOptions = {}): Record<string, Route> {
     `<body>${nav}<main><h1>${title}</h1><p>${words(260, seed)}</p></main>${footer}</body></html>`;
   if (o.privacy !== false) routes['/gizlilik-politikasi'] = { body: legalBody('Gizlilik Politikası', 301) };
   if (o.about !== false) routes['/hakkimizda'] = { body: legalBody('Hakkımızda', 302) };
-  if (o.contact !== false) routes['/iletisim'] = { body: legalBody('İletişim', 303) };
+  if (o.contact !== false) {
+    routes['/iletisim'] =
+      o.contactWords === undefined
+        ? { body: legalBody('İletişim', 303) }
+        : {
+            body:
+              head('İletişim - Örnek Blog', DESC) +
+              `<body>${nav}<main><h1>İletişim</h1><p>${words(o.contactWords, 303)}</p></main>${footer}</body></html>`,
+          };
+  }
   routes['/kategori/genel'] = {
     body: head('Genel kategorisi - Örnek Blog', DESC) + `<body>${nav}<main><h1>Genel</h1><p>${words(60, 304)}</p></main></body></html>`,
   };

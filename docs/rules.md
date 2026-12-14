@@ -18,7 +18,7 @@ Pass a JSON file with `--rules my-rules.json`. It is **deep-merged** over `src/c
 | `legal.<type>.slugs` | URL fragments that identify a legal page (matched without diacritics, case-insensitive) |
 | `legal.<type>.keywords` | Link-text phrases that identify a legal page |
 | `legal.otherSlugs` | Slugs of other policy pages (terms, disclaimer): not scored, but kept out of content statistics |
-| `legal.minWords` | Words a legal page needs to count as real content (default 150) |
+| `legal.minWords` | Words a legal page needs to count as real content, per type: `privacy` 150, `about` 120, `contact` 40, `cookie` 100 |
 | `content.minPages` | Target number of content pages (default 15) |
 | `content.minAvgWords` | Target average words per page (default 500) |
 | `content.thinWords` / `maxThinRatio` | A page below `thinWords` is thin; up to `maxThinRatio` of thin pages is tolerated |

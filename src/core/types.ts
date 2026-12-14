@@ -66,7 +66,8 @@ export interface Rules {
     cookie: LegalDef;
     /** Other policy-like pages (terms, disclaimer). Not scored, but excluded from content statistics. */
     otherSlugs: string[];
-    minWords: number;
+    /** Minimum words for a legal page to count as real content, per page type. */
+    minWords: Record<'privacy' | 'about' | 'contact' | 'cookie', number>;
   };
   content: {
     minPages: number;

@@ -28,6 +28,9 @@ export function renderConsole(r: Report): string {
   out.push('');
   out.push(`${ui('score', L)}: ${colorScore(r.score, `${r.score}/100`)}`);
   if (r.capped) out.push(chalk.red(`  ${ui('capped', L)} (${r.uncappedScore} → ${r.score})`));
+  if (r.categories.find((c) => c.id === 'ai')?.score === null) {
+    out.push(chalk.yellow(`  ${ui('qualityNotMeasured', L)}`));
+  }
   out.push('');
 
   out.push(chalk.bold(ui('blockers', L)));

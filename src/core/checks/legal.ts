@@ -2,6 +2,7 @@ import type { AuditContext, Check, CheckResult, LegalDef } from '../types.js';
 import { findLegal, result, skip } from './helpers.js';
 
 function legalCheck(opts: {
+  kind: 'privacy' | 'about' | 'contact' | 'cookie';
   id: string;
   weight: number;
   blocker?: boolean;
@@ -31,7 +32,8 @@ function legalCheck(opts: {
           t(opts.fixTr, opts.fixEn),
         );
       }
-      if (found.words < ctx.rules.legal.minWords) {
+      const minWords = ctx.rules.legal.minWords[opts.kind];
+      if (found.words < minWords) {
         return result(
           'warn',
           0.5,
@@ -40,8 +42,8 @@ function legalCheck(opts: {
             `${name} found but very short (${found.words} words)`,
           ),
           t(
-            `${name} sayfasını en az ${ctx.rules.legal.minWords} kelimeyle gerçek içerikle doldurun`,
-            `Expand the ${name} page to at least ${ctx.rules.legal.minWords} words of real content`,
+            `${name} sayfasını en az ${minWords} kelimelik gerçek içerikle zenginleştirin`,
+            `Expand the ${name} page to at least ${minWords} words of real content`,
           ),
           [found.url],
         );
@@ -53,6 +55,7 @@ function legalCheck(opts: {
 
 export const legalChecks: Check[] = [
   legalCheck({
+    kind: 'privacy',
     id: 'legal-privacy',
     weight: 5,
     blocker: true,
@@ -63,6 +66,7 @@ export const legalChecks: Check[] = [
     fixEn: 'Add a Privacy Policy page that explains cookie/ad usage including Google AdSense, and link it from the footer',
   }),
   legalCheck({
+    kind: 'about',
     id: 'legal-about',
     weight: 3,
     pick: (c) => c.rules.legal.about,
@@ -72,6 +76,7 @@ export const legalChecks: Check[] = [
     fixEn: 'Add a real About page explaining who runs the site and why it exists',
   }),
   legalCheck({
+    kind: 'contact',
     id: 'legal-contact',
     weight: 3,
     pick: (c) => c.rules.legal.contact,
@@ -81,6 +86,7 @@ export const legalChecks: Check[] = [
     fixEn: 'Add a Contact page with an email address or contact form',
   }),
   legalCheck({
+    kind: 'cookie',
     id: 'legal-cookie',
     weight: 2,
     missing: 'warn',

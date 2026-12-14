@@ -24,6 +24,10 @@ export const UI = {
     en: 'Score capped because of a blocker',
   },
   skipped: { tr: 'atlandı', en: 'skipped' },
+  qualityNotMeasured: {
+    tr: 'Uyarı: İçerik KALİTESİ (özgünlük, derinlik, E-E-A-T) ölçülmedi. AdSense reddinin en sık nedeni budur. Bu skor yalnızca otomatik denetlenebilen kontrolleri kapsar; yüksek olması onayı göstermez. İçerik incelemesi için --ai gemini|openai|anthropic ekleyin.',
+    en: 'Warning: content QUALITY (originality, depth, E-E-A-T) was NOT measured. It is the most common reason for AdSense rejections. This score only covers automatically checkable items; a high score does not indicate approval. Add --ai gemini|openai|anthropic for a content review.',
+  },
   none: { tr: 'Engelleyici yok', en: 'No blockers' },
 } as const;
 

@@ -34,7 +34,7 @@ export const defaultRules: Rules = {
       'sorumluluk-reddi',
       'disclaimer',
     ],
-    minWords: 150,
+    minWords: { privacy: 150, about: 120, contact: 40, cookie: 100 },
   },
   content: {
     minPages: 15,

@@ -12,6 +12,10 @@ export function renderMarkdown(r: Report): string {
   lines.push('');
   lines.push(`### ${ui('score', L)}: **${r.score}/100**${r.capped ? ` (${ui('capped', L)})` : ''}`);
   lines.push('');
+  if (r.categories.find((c) => c.id === 'ai')?.score === null) {
+    lines.push(`> ⚠️ ${ui('qualityNotMeasured', L)}`);
+    lines.push('');
+  }
 
   lines.push(`#### ${ui('blockers', L)}`);
   if (r.blockers.length === 0) lines.push(`${ICON.pass} ${ui('none', L)}`);

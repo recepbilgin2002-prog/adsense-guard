@@ -35,6 +35,8 @@ Top fixes by score gain
 > **What this score is, and is not.** Google decides AdSense approval and does not publish its criteria.
 > adsense-guard measures *readiness*: the publicly documented requirements and widely accepted best practices.
 > A high score does not guarantee approval, and a low score tells you exactly what to fix first.
+>
+> **Real-world note:** a Turkish magazine site scored 88/100 on the automatic checks and was still rejected. Volume, structure and policy pages are measurable; content *quality* (original value, rewritten or aggregated news, thin automated text) mostly is not. Run with `--ai` for a second opinion on quality, and treat the AdSense rejection reason as the ground truth.
 
 ## What it checks
 
